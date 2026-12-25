@@ -66,7 +66,89 @@
       z-index: 1;
     }
 
-    /* 頂部標題列 */
+    /* 開機啟動畫面 */
+    .start-screen {
+      max-width: 560px;
+      margin: 32px auto 0;
+      padding: 20px 16px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      box-shadow: 0 0 24px rgba(57, 255, 20, 0.08);
+    }
+
+    .boot-tag {
+      font-size: 12px;
+      color: var(--dim);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .start-screen h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      color: var(--accent);
+      line-height: 1.3;
+    }
+
+    .start-desc {
+      font-size: 14px;
+      color: var(--text);
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      padding: 12px 0;
+      margin-bottom: 18px;
+      line-height: 1.65;
+    }
+
+    .start-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-card-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 14px;
+      background: #0a140a;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .mode-card-btn.online {
+      border-color: var(--accent);
+      background: #0d1c0d;
+    }
+
+    .mode-card-btn:active {
+      background: #173017;
+      border-color: var(--accent);
+    }
+
+    .mode-card-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .mode-card-sub {
+      font-size: 12px;
+      color: var(--dim);
+      line-height: 1.45;
+    }
+
+    .start-footer {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--dim);
+      text-align: center;
+    }
+
+    /* 遊戲主畫面頂部標題列 */
     header {
       display: flex;
       justify-content: space-between;
@@ -79,21 +161,23 @@
 
     .title-block h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       color: var(--accent);
       letter-spacing: 0.5px;
     }
 
     .mode-badge {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--dim);
       margin-top: 2px;
     }
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     button {
@@ -119,7 +203,7 @@
     }
 
     .btn-small {
-      padding: 6px 9px;
+      padding: 6px 8px;
       font-size: 12px;
     }
 
@@ -372,6 +456,10 @@
       color: var(--danger);
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     /* 微震效果（高壓力） */
     @keyframes microShake {
       0%, 100% { transform: translate(0, 0); }
@@ -387,65 +475,96 @@
 </head>
 <body>
   <div class="app" id="app">
-    <header>
-      <div class="title-block">
-        <h1>[M.E.G.] 後室求生終端機</h1>
-        <div class="mode-badge" id="modeBadge">模式：離線試玩版</div>
+    <!-- 開機啟動畫面 -->
+    <section class="start-screen" id="startScreen">
+      <div class="boot-tag">M.E.G. ARCHIVE TERMINAL // WIKIDOT CANON</div>
+      <h1>後室求生終端機</h1>
+      <div class="start-desc">
+        你已切出（No-clip）至未知層級。<br />
+        本終端機提供硬派文字求生模擬，包含壓力值（0–100）與背包體積限制（8,000 cm³）。<br />
+        請選擇連線模式啟動程序：
       </div>
-      <div class="header-actions">
-        <button class="btn-small" onclick="openSettings()">⚙️ API 設定</button>
-        <button class="btn-small btn-danger" onclick="resetGame()">重開</button>
+
+      <div class="start-buttons">
+        <button class="mode-card-btn" onclick="startOffline()">
+          <div class="mode-card-title">[ 離線模式 ] — 立即試玩</div>
+          <div class="mode-card-sub">免金鑰、免聯網設定。內建 3 段固定分支循環，適合快速體驗介面與求生氛圍。</div>
+        </button>
+
+        <button class="mode-card-btn online" onclick="startOnline()">
+          <div class="mode-card-title">[ 線上 AI 模式 ] — 無限動態劇情</div>
+          <div class="mode-card-sub">支援自由輸入行動，依 Wikidot 正典即時推演後果（需自備 API Key，支援 DeepSeek / OpenRouter 免費模型 / 通義千問 / Kimi）。</div>
+        </button>
       </div>
-    </header>
 
-    <div class="status-grid">
-      <div class="status-card">
-        <div class="status-label">所在層級</div>
-        <div class="status-value" id="statLevel">Level 52</div>
+      <div class="start-footer">
+        提示：所有金鑰與存檔僅儲存於你的瀏覽器本機，不會上傳至任何伺服器。
       </div>
-      <div class="status-card">
-        <div class="status-label">壓力值 (0–100)</div>
-        <div class="status-value" id="statStress">28</div>
+    </section>
+
+    <!-- 遊戲主畫面 -->
+    <div id="gameScreen" class="hidden">
+      <header>
+        <div class="title-block">
+          <h1>[M.E.G.] 後室求生終端機</h1>
+          <div class="mode-badge" id="modeBadge">模式：離線試玩版</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-small" onclick="showStartScreen()">主頁</button>
+          <button class="btn-small" onclick="openSettings()">⚙️ API</button>
+          <button class="btn-small btn-danger" onclick="resetGame()">重開</button>
+        </div>
+      </header>
+
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="status-label">所在層級</div>
+          <div class="status-value" id="statLevel">Level 52</div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">壓力值 (0–100)</div>
+          <div class="status-value" id="statStress">28</div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">回合 / 選擇</div>
+          <div class="status-value" id="statTurn">第 1 選擇</div>
+        </div>
       </div>
-      <div class="status-card">
-        <div class="status-label">回合 / 選擇</div>
-        <div class="status-value" id="statTurn">第 1 選擇</div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>隨身背包（體積上限 8,000 cm³）</span>
+          <span id="statVolume">1,450 / 8,000 cm³</span>
+        </div>
+        <ul class="inventory-list" id="inventoryList"></ul>
       </div>
-    </div>
 
-    <div class="panel">
-      <div class="panel-title">
-        <span>隨身背包（體積上限 8,000 cm³）</span>
-        <span id="statVolume">1,450 / 8,000 cm³</span>
+      <div class="panel">
+        <div class="panel-title">
+          <span>終端機紀錄 // WIKIDOT 正典模式</span>
+          <span id="statNote">狀態正常</span>
+        </div>
+        <div class="story-box" id="storyBox"></div>
+        <div class="story-meta" id="storyMeta" style="display:none;"></div>
       </div>
-      <ul class="inventory-list" id="inventoryList"></ul>
-    </div>
 
-    <div class="panel">
-      <div class="panel-title">
-        <span>終端機紀錄 // WIKIDOT 正典模式</span>
-        <span id="statNote">狀態正常</span>
+      <div class="loading-box" id="loadingBox">
+        正在依絕對因果與 Wikidot 正典推演結果…
       </div>
-      <div class="story-box" id="storyBox"></div>
-      <div class="story-meta" id="storyMeta" style="display:none;"></div>
-    </div>
 
-    <div class="loading-box" id="loadingBox">
-      正在依絕對因果與 Wikidot 正典推演結果…
-    </div>
+      <div class="error-box" id="errorBox"></div>
 
-    <div class="error-box" id="errorBox"></div>
+      <div class="choices" id="choicesBox"></div>
 
-    <div class="choices" id="choicesBox"></div>
-
-    <div class="custom-action">
-      <input
-        type="text"
-        id="customInput"
-        placeholder="或輸入自訂行動（例如：檢查窗簾後面）"
-        maxlength="120"
-      />
-      <button onclick="submitCustomAction()" id="customBtn">執行</button>
+      <div class="custom-action">
+        <input
+          type="text"
+          id="customInput"
+          placeholder="或輸入自訂行動（例如：檢查窗簾後面）"
+          maxlength="120"
+        />
+        <button onclick="submitCustomAction()" id="customBtn">執行</button>
+      </div>
     </div>
   </div>
 
@@ -469,21 +588,21 @@
         <div class="setting-group">
           <label for="cfgProvider">API 協定格式</label>
           <select id="cfgProvider" onchange="onProviderChange()">
-            <option value="openai">OpenAI 相容（DeepSeek / 通義千問 / Kimi / OpenRouter）</option>
+            <option value="openai">OpenAI 相容（DeepSeek / OpenRouter / 通義千問 / Kimi）</option>
             <option value="gemini">Google Gemini 原生</option>
           </select>
           <div class="preset-btns">
+            <button type="button" class="btn-small" onclick="applyPreset('openrouter')">套用 OpenRouter (免費)</button>
             <button type="button" class="btn-small" onclick="applyPreset('deepseek')">套用 DeepSeek</button>
             <button type="button" class="btn-small" onclick="applyPreset('qwen')">套用 通義千問</button>
             <button type="button" class="btn-small" onclick="applyPreset('kimi')">套用 Kimi</button>
-            <button type="button" class="btn-small" onclick="applyPreset('openrouter')">套用 OpenRouter</button>
             <button type="button" class="btn-small" onclick="applyPreset('gemini')">套用 Gemini</button>
           </div>
         </div>
 
         <div class="setting-group" id="groupBaseUrl">
           <label for="cfgBaseUrl">Base URL（端點網址）</label>
-          <input type="text" id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1" />
+          <input type="text" id="cfgBaseUrl" placeholder="https://openrouter.ai/api/v1" />
         </div>
 
         <div class="setting-group">
@@ -494,13 +613,13 @@
 
         <div class="setting-group">
           <label for="cfgModel">模型名稱（Model）</label>
-          <input type="text" id="cfgModel" placeholder="deepseek-chat" />
+          <input type="text" id="cfgModel" placeholder="openrouter/free" />
         </div>
       </div>
 
       <div class="modal-footer">
         <button onclick="closeSettings()">取消</button>
-        <button class="btn-primary" onclick="saveSettings()">儲存設定</button>
+        <button class="btn-primary" onclick="saveSettings()">儲存並進入遊戲</button>
       </div>
     </div>
   </div>
@@ -510,6 +629,11 @@
     const SAVE_KEY = "br_trpg_state_v1";
 
     const PRESETS = {
+      openrouter: {
+        provider: "openai",
+        baseUrl: "https://openrouter.ai/api/v1",
+        model: "openrouter/free"
+      },
       deepseek: {
         provider: "openai",
         baseUrl: "https://api.deepseek.com/v1",
@@ -525,11 +649,6 @@
         baseUrl: "https://api.moonshot.cn/v1",
         model: "moonshot-v1-8k"
       },
-      openrouter: {
-        provider: "openai",
-        baseUrl: "https://openrouter.ai/api/v1",
-        model: "deepseek/deepseek-chat"
-      },
       gemini: {
         provider: "gemini",
         baseUrl: "https://generativelanguage.googleapis.com",
@@ -539,11 +658,11 @@
 
     const SYSTEM_PROMPT = `你是「後室（The Backrooms）Wikidot 正典」硬派求生文字遊戲的系統 GM。
 規則：
-1. 嚴格遵守 Wikidot 正典風格，禁止混入 Async 電影設定，禁止無腦鼓勵玩家。
+1. 嚴格遵守 Wikidot 正典風格，禁止混入 Async 電影設定，禁止無腦鼓勵玩家，請一律使用繁體中文回答。
 2. 每次回應必須是「合法 JSON 物件」，不可包含 markdown 標記或額外文字，欄位如下：
 {
   "level": "所在層級名稱，例如 Level 52",
-  "story": "本回合冷靜、壓抑、具環境細節的中文敘事（100-220字）",
+  "story": "本回合冷靜、壓抑、具環境細節的繁體中文敘事（100-220字）",
   "stress_delta": 整數（-10 到 +20）,
   "note": "一句簡短的數值或環境手札提示",
   "add_items": [{"name": "物品名稱", "volume": 整數}],
@@ -606,7 +725,7 @@
         offlineIndex: 0,
         note: "狀態正常",
         lastMeta: "",
-        story: "你在 Level 52 的一間舊茶水間醒來。頭頂日光燈微弱地閃爍，空氣裡有陳舊紙張與消毒水的味道。遠處走廊傳來不規律的腳步聲。\n\n（目前為離線試玩版：點擊右上角「⚙️ API 設定」可切換為線上 AI 模式。）",
+        story: "你在 Level 52 的一間舊茶水間醒來。頭頂日光燈微弱地閃爍，空氣裡有陳舊紙張與消毒水的味道。遠處走廊傳來不規律的腳步聲。\n\n（點擊上方「主頁」或「⚙️ API」可隨時切換離線試玩與線上 AI 模式。）",
         inventory: [
           { name: "低流明手電筒", volume: 450 },
           { name: "戰術背包（含雜物）", volume: 1000 }
@@ -621,6 +740,7 @@
 
     let state = loadState();
     let isBusy = false;
+    let enteredFromStart = false;
 
     function loadState() {
       try {
@@ -640,10 +760,39 @@
       return {
         mode: localStorage.getItem("br_mode") || "offline",
         provider: localStorage.getItem("br_provider") || "openai",
-        baseUrl: localStorage.getItem("br_baseurl") || PRESETS.deepseek.baseUrl,
+        baseUrl: localStorage.getItem("br_baseurl") || PRESETS.openrouter.baseUrl,
         apiKey: localStorage.getItem("br_apikey") || "",
-        model: localStorage.getItem("br_model") || PRESETS.deepseek.model
+        model: localStorage.getItem("br_model") || PRESETS.openrouter.model
       };
+    }
+
+    function showStartScreen() {
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("app").classList.remove("shaking");
+    }
+
+    function showGameScreen() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      render();
+    }
+
+    function startOffline() {
+      localStorage.setItem("br_mode", "offline");
+      showGameScreen();
+    }
+
+    function startOnline() {
+      const cfg = getConfig();
+      localStorage.setItem("br_mode", "online");
+      if (!cfg.apiKey) {
+        enteredFromStart = true;
+        openSettings();
+        document.getElementById("cfgMode").value = "online";
+      } else {
+        showGameScreen();
+      }
     }
 
     function getTotalVolume(inv) {
@@ -757,7 +906,6 @@
       if (result.story) state.story = String(result.story);
       if (result.note) state.note = String(result.note).slice(0, 40);
 
-      // 移除物品
       if (Array.isArray(result.remove_items)) {
         result.remove_items.forEach(name => {
           const idx = state.inventory.findIndex(it => it.name === name);
@@ -765,7 +913,6 @@
         });
       }
 
-      // 新增物品（硬體積上限夾鉗）
       const rejectedItems = [];
       if (Array.isArray(result.add_items)) {
         result.add_items.forEach(it => {
@@ -801,7 +948,7 @@
     async function callLLM(userPrompt) {
       const cfg = getConfig();
       if (!cfg.apiKey) {
-        throw new Error("尚未填寫 API Key，請點右上角「⚙️ API 設定」輸入後儲存。");
+        throw new Error("尚未填寫 API Key，請點右上角「⚙️ API」輸入後儲存。");
       }
 
       if (cfg.provider === "gemini") {
@@ -905,7 +1052,6 @@
       render();
     }
 
-    // 設定彈窗控制
     function openSettings() {
       const cfg = getConfig();
       document.getElementById("cfgMode").value = cfg.mode;
@@ -919,6 +1065,7 @@
 
     function closeSettings() {
       document.getElementById("settingsModal").classList.remove("open");
+      enteredFromStart = false;
     }
 
     function onProviderChange() {
@@ -942,16 +1089,19 @@
       localStorage.setItem("br_baseurl", document.getElementById("cfgBaseUrl").value.trim().replace(/\/+$/, ""));
       localStorage.setItem("br_apikey", document.getElementById("cfgApiKey").value.trim());
       localStorage.setItem("br_model", document.getElementById("cfgModel").value.trim());
+      const shouldEnterGame = enteredFromStart;
       closeSettings();
       showError("");
-      render();
+      if (shouldEnterGame) {
+        showGameScreen();
+      } else {
+        render();
+      }
     }
 
     document.getElementById("customInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") submitCustomAction();
     });
-
-    render();
   </script>
 </body>
 </html>
